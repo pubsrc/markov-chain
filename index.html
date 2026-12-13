@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Markov Chain – Vowels &amp; Consonants</title>
+
+  <!-- Fonts only; no JS libraries needed -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="stage">
+    <!-- Shown only if the browser cannot read the book by itself -->
+    <p class="load-notice" id="load-notice" hidden>
+      <label>
+        Choose <strong>Alices_Adventures_in_Wonderland.txt</strong> to count its letters:
+        <input type="file" id="book-file" accept=".txt,text/plain" />
+      </label>
+    </p>
+
+    <!-- Actual counts, filled in by js/main.js -->
+    <section class="actual">
+      <h2>Actual data</h2>
+      <div class="stats">
+        <div class="stat">
+          <h3>Total Characters</h3>
+          <p id="actual-total"></p>
+        </div>
+        <div class="stat vowel">
+          <h3>Vowels</h3>
+          <p id="actual-vowels"></p>
+        </div>
+        <div class="stat consonant">
+          <h3>Consonants</h3>
+          <p id="actual-consonants"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Combination probabilities -->
+    <section class="combos">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Combination Probability</th>
+            <th scope="col">Nekrasov&rsquo;s theory <small>(if characters are independent)</small></th>
+            <th scope="col">Actual</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><span class="vowel">Vowel</span>-<span class="vowel">Vowel</span></th>
+            <td id="theory-vv">&#8212;</td>
+            <td id="actual-vv">&#8212;</td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="consonant">Consonant</span>-<span class="consonant">Consonant</span></th>
+            <td id="theory-cc">&#8212;</td>
+            <td id="actual-cc">&#8212;</td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="vowel">Vowel</span>-<span class="consonant">Consonant</span></th>
+            <td id="theory-vc">&#8212;</td>
+            <td id="actual-vc">&#8212;</td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="consonant">Consonant</span>-<span class="vowel">Vowel</span></th>
+            <td id="theory-cv">&#8212;</td>
+            <td id="actual-cv">&#8212;</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="machine">
+      <h2>Markov&rsquo;s state machine</h2>
+
+      <div class="controls">
+        <button type="button" class="button button-start" id="btn-start" disabled>Start</button>
+        <button type="button" class="button button-stop" id="btn-stop" disabled>Stop</button>
+        <label class="delay">
+          Delay
+          <input type="range" id="delay" min="1" max="1000" step="1" value="500" />
+          <output id="delay-value" for="delay">500 ms</output>
+        </label>
+      </div>
+
+      <!-- Number line from 0 to 1, split between vowel and consonant -->
+      <section class="picker">
+        <span class="picker-end">0</span>
+        <div class="picker-scale" id="picker">
+          <div class="picker-bubble" id="picker-value">&#8212;</div>
+          <div class="picker-track">
+            <div class="picker-vowel"></div>
+            <div class="picker-consonant"></div>
+          </div>
+          <div class="picker-split" id="picker-split"></div>
+        </div>
+        <span class="picker-end">1</span>
+      </section>
+
+      <!-- Two-state Markov chain -->
+      <svg class="diagram" viewBox="130 -20 1300 400" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="head" viewBox="0 0 10 10" refX="8" refY="5"
+                  markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M1,1 L8,5 L1,9" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </marker>
+          <marker id="head-active" viewBox="0 0 10 10" refX="8" refY="5"
+                  markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M1,1 L8,5 L1,9" fill="none" stroke="#2ecc40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </marker>
+        </defs>
+
+        <!-- States -->
+        <g class="state" id="state-v">
+          <circle cx="525" cy="170" r="118" />
+          <text x="525" y="175">V</text>
+        </g>
+        <g class="state" id="state-c">
+          <circle cx="998" cy="170" r="118" />
+          <text x="998" y="175">C</text>
+        </g>
+
+        <!-- V → V (self loop, left) -->
+        <g class="arrow" id="arrow-vv">
+          <path d="M388,230 H335 A60,60 0 0 1 335,110 H382" />
+          <text id="label-vv" x="210" y="150">&#8212;</text>
+          <text>
+            <tspan class="formula" x="210" y="186">VV% &#247; V%</tspan>
+            <tspan class="formula" id="formula-vv" x="210" y="214"></tspan>
+          </text>
+        </g>
+
+        <!-- V → C (top) -->
+        <g class="arrow" id="arrow-vc">
+          <path d="M678,95 H842" />
+          <text id="label-vc" x="760" y="10">&#8212;</text>
+          <text>
+            <tspan class="formula" x="760" y="46">1 &#8722; (V&#8594;V)</tspan>
+            <tspan class="formula" id="formula-vc" x="760" y="74"></tspan>
+          </text>
+        </g>
+
+        <!-- C → V (bottom) -->
+        <g class="arrow" id="arrow-cv">
+          <path d="M846,243 H682" />
+          <text id="label-cv" x="760" y="282">&#8212;</text>
+          <text>
+            <tspan class="formula" x="760" y="318">1 &#8722; (C&#8594;C)</tspan>
+            <tspan class="formula" id="formula-cv" x="760" y="346"></tspan>
+          </text>
+        </g>
+
+        <!-- C → C (self loop, right) -->
+        <g class="arrow" id="arrow-cc">
+          <path d="M1134,110 H1190 A60,60 0 0 1 1190,230 H1140" />
+          <text id="label-cc" x="1318" y="150">&#8212;</text>
+          <text>
+            <tspan class="formula" x="1318" y="186">CC% &#247; C%</tspan>
+            <tspan class="formula" id="formula-cc" x="1318" y="214"></tspan>
+          </text>
+        </g>
+      </svg>
+
+      <!-- Vowel / consonant bars: the book (left) next to the state machine (right) -->
+      <div class="compare">
+        <div class="chart" id="chart-actual">
+          <h3>Actual</h3>
+          <div class="bars">
+            <div class="bar-label">Vowels</div>
+            <div class="bar-track"><div class="bar-fill fill-vowels"></div></div>
+            <div class="bar-value value-vowels">0%</div>
+            <div class="bar-label">Consonants</div>
+            <div class="bar-track"><div class="bar-fill fill-consonants"></div></div>
+            <div class="bar-value value-consonants">0%</div>
+          </div>
+        </div>
+        <div class="chart" id="chart-machine">
+          <h3>State machine (<span id="trials">0 trials</span>)</h3>
+          <div class="bars">
+            <div class="bar-label">Vowels</div>
+            <div class="bar-track"><div class="bar-fill fill-vowels"></div></div>
+            <div class="bar-value value-vowels">0%</div>
+            <div class="bar-label">Consonants</div>
+            <div class="bar-track"><div class="bar-fill fill-consonants"></div></div>
+            <div class="bar-value value-consonants">0%</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Plain scripts (not ES modules) so the page also works when double-clicked -->
+  <script src="js/ui.js"></script>
+  <script src="js/controls.js"></script>
+  <script src="js/simulation.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

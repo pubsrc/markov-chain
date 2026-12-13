@@ -1,0 +1,322 @@
+:root {
+  --vowel: #d49a3e;
+  --consonant: #4b44db;
+  --track: #ececf0;
+  --ink: #111;
+  --active: #2ecc40;
+  --bg: #f7f7f8;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 0;
+  background: var(--bg);
+  font-family: "Montserrat", system-ui, sans-serif;
+  color: var(--ink);
+}
+
+.stage {
+  width: min(1100px, 96vw);
+  display: flex;
+  flex-direction: column;
+  gap: min(3vw, 4vh);
+}
+
+/* ---------- Actual data section ---------- */
+.actual {
+  width: 88%;
+  margin: 0 auto;
+}
+.actual h2,
+.machine h2 {
+  margin: 0 0 0.8rem;
+  text-align: center;
+  font-size: clamp(1.2rem, 2.2vw, 1.7rem);
+  font-weight: 500;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.stat {
+  text-align: center;
+  padding: 0.8rem 0.5rem;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+.stat h3 {
+  margin: 0 0 0.3rem;
+  font-size: clamp(0.8rem, 1.4vw, 1.1rem);
+  font-weight: 400;
+}
+.stat p {
+  margin: 0;
+  font-size: clamp(1.1rem, 2.4vw, 1.8rem);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+/* ---------- Combination probability table ---------- */
+.combos {
+  width: 88%;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  overflow-x: auto;
+}
+.combos table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: clamp(0.9rem, 1.5vw, 1.15rem);
+  font-variant-numeric: tabular-nums;
+}
+.combos th,
+.combos td {
+  padding: 0.75rem 1.2rem;
+  text-align: left;
+  border-bottom: 1px solid var(--track);
+}
+.combos thead th {
+  background: #23232b;
+  color: #fff;
+  font-weight: 500;
+  vertical-align: middle;
+}
+.combos thead small {
+  display: block;
+  font-size: 0.8em;
+  font-weight: 300;
+  opacity: 0.8;
+}
+.combos tbody th { font-weight: 400; }
+.combos tbody tr:last-child > * { border-bottom: 0; }
+.combos tbody tr:nth-child(even) { background: #fafafb; }
+.combos tbody tr:hover { background: #f0effc; }
+.combos td:last-child { font-weight: 500; }
+
+/* Text colours, used by the stat cards and the table */
+.vowel     { color: var(--vowel); }
+.consonant { color: var(--consonant); }
+
+/* ---------- Bars ---------- */
+.compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  gap: 1.5rem 2.5rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--track);
+}
+.chart h3 {
+  margin: 0 0 0.8rem;
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+.bars {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 4.5em;
+  align-items: center;
+  gap: 0.8rem 0.7rem;
+  font-size: 1.05rem;
+}
+
+.bar-label {
+  text-align: right;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+}
+
+.bar-track {
+  height: 1.4em;
+  background: linear-gradient(180deg, #f1f1f4, #e8e8ec);
+  border: 2px solid #fff;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  width: 0%;
+  transition: width 0.35s ease-out;
+}
+.fill-vowels     { background: var(--vowel); }
+.fill-consonants { background: var(--consonant); }
+
+.bar-value {
+  font-style: italic;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Diagram ---------- */
+svg.diagram { width: 100%; height: auto; overflow: visible; }
+
+.state circle { fill: none; stroke-width: 9; }
+.state text {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 140px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+#state-v circle { stroke: var(--vowel); }
+#state-v text   { fill: var(--vowel); }
+#state-c circle { stroke: var(--consonant); }
+#state-c text   { fill: var(--consonant); }
+
+.arrow path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+  marker-end: url(#head);
+}
+.arrow text {
+  font-family: "Montserrat", sans-serif;
+  font-weight: 500;
+  font-size: 40px;
+  fill: var(--ink);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* Small formula lines under each arrow value */
+.arrow .formula {
+  font-size: 24px;
+  font-weight: 400;
+  fill: #66666f;
+}
+
+/* Active (highlighted) transition: green + blinking */
+.arrow.active path {
+  stroke: var(--active);
+  marker-end: url(#head-active);
+  filter: drop-shadow(0 0 6px var(--active));
+  animation: blink var(--blink, 0.6s) ease-in-out infinite;
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.25; }
+}
+
+/* ---------- State machine section (diagram + number line) ---------- */
+.machine {
+  width: 88%;
+  margin: 0 auto;
+  padding: 1.2rem 1.5rem 1rem;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+/* ---------- Start / stop / delay controls ---------- */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem 1rem;
+  margin-bottom: 1rem;
+}
+.button {
+  min-width: 6.5rem;
+  padding: 0.55rem 1.2rem;
+  border: 2px solid var(--consonant);
+  border-radius: 6px;
+  font: 500 1rem "Montserrat", system-ui, sans-serif;
+  cursor: pointer;
+}
+.button-start { background: var(--consonant); color: #fff; }
+.button-stop  { background: #fff; color: var(--consonant); }
+.button:disabled { opacity: 0.4; cursor: default; }
+.delay {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-left: 1rem;
+}
+.delay input { width: 14rem; accent-color: var(--consonant); }
+.delay output {
+  min-width: 4.8em; /* stops the row shifting as the number changes */
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Number picker ---------- */
+.picker {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 240px;
+  max-width: 100%;
+  margin: 0 auto;
+}
+.picker-end {
+  position: relative;
+  top: 0.2rem; /* centre on the bar, not on bar + bubble + label */
+  font-size: 1.2rem;
+  font-style: italic;
+  font-weight: 300;
+}
+/* --split is a fraction (0..1), set by MarkovUI.showSplit() */
+.picker-scale {
+  --split: 0;
+  position: relative;
+  flex: 1;
+  padding: 1.4rem 0 1rem;
+}
+.picker-track {
+  display: flex;
+  height: 1.2rem;
+  border: 1px solid #fff;
+  border-radius: 2px;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+}
+.picker-vowel {
+  width: calc(var(--split) * 100%);
+  background: var(--vowel);
+}
+.picker-consonant {
+  flex: 1;
+  background: var(--consonant);
+}
+.picker-bubble {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 2.25rem;
+  padding: 0.1rem 0.35rem;
+  background: linear-gradient(180deg, #f1f1f4, #e2e2e7);
+  border: 1px solid #fff;
+  border-radius: 4px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  text-align: center;
+  font-size: 0.65rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.picker-split {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--split) * 100%);
+  transform: translateX(-50%);
+  font-size: 0.65rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Book loading notice ---------- */
+.load-notice {
+  width: 88%;
+  margin: 0 auto;
+  text-align: center;
+}
