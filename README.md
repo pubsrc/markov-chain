@@ -44,13 +44,13 @@ Then open <http://localhost:8000> and press **Start**.
 
 ### Option 2: double-click `index.html`
 
-Browsers do not let a page opened this way read files by itself, so a **Choose file** button appears. Pick a text file, then press **Start**.
+Browsers do not let a page opened this way read files by itself, so a highlighted **Choose File** section appears at the top. Pick a text file, then press **Start**.
 
 ## Use your own text
 
 Any plain `.txt` file with English letters works.
 
-- **Double-click method:** choose your file when asked. The prompt mentions *Alice*, but any text file is accepted. Reload the page to pick another.
+- **Double-click method:** choose your file when asked. Any text file is accepted, not only *Alice*. Reload the page to pick another.
 - **Server method:** put your file in this folder and change `BOOK_FILE` in [`js/main.js`](js/main.js).
 
 ## How the probabilities are calculated

@@ -15,12 +15,14 @@
 <body>
   <main class="stage">
     <!-- Shown only if the browser cannot read the book by itself -->
-    <p class="load-notice" id="load-notice" hidden>
-      <label>
-        Choose <strong>Alices_Adventures_in_Wonderland.txt</strong> to count its letters:
-        <input type="file" id="book-file" accept=".txt,text/plain" />
-      </label>
-    </p>
+    <section class="load-notice" id="load-notice" hidden>
+      <h2><label for="book-file">Choose a text file to begin</label></h2>
+      <p>
+        Pick <strong>Alices_Adventures_in_Wonderland.txt</strong> or any other .txt file.
+        The <strong>Start</strong> button unlocks once it is read.
+      </p>
+      <input type="file" id="book-file" accept=".txt,text/plain" />
+    </section>
 
     <!-- Actual counts, filled in by js/main.js -->
     <section class="actual">
